@@ -24,15 +24,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Assistant d'élevage : appelle l'API Claude avec les données de la ferme. Désactivé sans ANTHROPIC_API_KEY. */
+/** Assistant d'élevage : appelle l'API Gemini avec les données de la ferme. Désactivé sans GEMINI_API_KEY. */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class AssistantService {
     private static final int TAILLE_PHOTO_MAX = 1_500_000;
 
-    @Value("${ANTHROPIC_API_KEY:}") private String cle;
-    @Value("${ANTHROPIC_MODEL:claude-sonnet-5-5}") private String modele;
+    @Value("${GEMINI_API_KEY:}") private String cle;
+    @Value("${GEMINI_MODEL:gemini-3.5-flash-lite}") private String modele;
     @Value("${ASSISTANT_LIMITE:30}") private int limite;
 
     private final ContexteFermeService contexte;
@@ -45,7 +45,7 @@ public class AssistantService {
     public String repondre(Long uid, Dtos.QuestionAssistant q) {
         if (!actif()) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "Assistant non configuré : définissez la variable ANTHROPIC_API_KEY sur le serveur");
+                    "Assistant non configuré : définissez la variable GEMINI_API_KEY sur le serveur");
         }
         String question = q.question() == null ? "" : q.question().trim();
         boolean photo = q.photo() != null && !q.photo().isBlank();
@@ -56,44 +56,38 @@ public class AssistantService {
 
         try {
             ObjectNode body = mapper.createObjectNode();
-            body.put("model", modele);
-            body.put("max_tokens", 900);
-            body.put("system", systeme(uid));
-            ArrayNode messages = body.putArray("messages");
+            ObjectNode systemInstruction = body.putObject("systemInstruction");
+            systemInstruction.putArray("parts").addObject().put("text", systeme(uid));
+            ArrayNode contents = body.putArray("contents");
 
             List<Dtos.MessageChat> histo = q.historique() == null ? List.of() : q.historique();
             int debut = Math.max(0, histo.size() - 10);
             boolean premier = true;
             for (Dtos.MessageChat m : histo.subList(debut, histo.size())) {
                 if (m.content() == null || m.content().isBlank()) continue;
-                String role = "assistant".equals(m.role()) ? "assistant" : "user";
+                String role = "assistant".equals(m.role()) ? "model" : "user";
                 if (premier && !"user".equals(role)) continue; // la conversation doit commencer par l'utilisateur
                 premier = false;
-                ObjectNode n = messages.addObject();
+                ObjectNode n = contents.addObject();
                 n.put("role", role);
-                n.put("content", m.content().length() > 4000 ? m.content().substring(0, 4000) : m.content());
+                n.putArray("parts").addObject().put("text", m.content().length() > 4000
+                        ? m.content().substring(0, 4000) : m.content());
             }
-            ObjectNode courant = messages.addObject();
+            ObjectNode courant = contents.addObject();
             courant.put("role", "user");
+            ArrayNode parts = courant.putArray("parts");
             if (photo) {
-                ArrayNode contenu = courant.putArray("content");
-                ObjectNode image = contenu.addObject();
-                image.put("type", "image");
-                ObjectNode source = image.putObject("source");
-                source.put("type", "base64");
-                source.put("media_type", typeImage(q.photo()));
-                source.put("data", q.photo());
-                ObjectNode texte = contenu.addObject();
-                texte.put("type", "text");
-                texte.put("text", question.isEmpty() ? "Que vois-tu sur cette photo de lapin ?" : question);
-            } else {
-                courant.put("content", question);
+                ObjectNode inlineData = parts.addObject().putObject("inlineData");
+                inlineData.put("mimeType", typeImage(q.photo()));
+                inlineData.put("data", q.photo());
             }
+            parts.addObject().put("text", photo && question.isEmpty()
+                    ? "Que vois-tu sur cette photo de lapin ?" : question);
 
-            HttpRequest req = HttpRequest.newBuilder(URI.create("https://api.anthropic.com/v1/messages"))
+            HttpRequest req = HttpRequest.newBuilder(URI.create(
+                            "https://generativelanguage.googleapis.com/v1beta/models/" + modele + ":generateContent"))
                     .timeout(Duration.ofSeconds(60))
-                    .header("x-api-key", cle)
-                    .header("anthropic-version", "2023-06-01")
+                    .header("x-goog-api-key", cle)
                     .header("content-type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(mapper.writeValueAsString(body)))
                     .build();
@@ -104,8 +98,8 @@ public class AssistantService {
             }
             JsonNode racine = mapper.readTree(res.body());
             StringBuilder sb = new StringBuilder();
-            for (JsonNode bloc : racine.path("content")) {
-                if ("text".equals(bloc.path("type").asText())) sb.append(bloc.path("text").asText());
+            for (JsonNode bloc : racine.path("candidates").path(0).path("content").path("parts")) {
+                if (bloc.hasNonNull("text")) sb.append(bloc.path("text").asText());
             }
             String reponse = sb.toString().trim();
             return reponse.isEmpty() ? "Je n’ai pas de réponse à proposer pour le moment." : reponse;
