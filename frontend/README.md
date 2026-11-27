@@ -173,3 +173,10 @@ Chaque évolution du schéma devient ensuite un fichier `V2__...sql`.
 6. Notifications : `FIREBASE_CREDENTIALS`. Assistant : `ANTHROPIC_API_KEY`. Emails : variables `SPRING_MAIL_*`.
 7. Sauvegardes planifiées et restauration testée une fois.
 8. `mvn test` au vert avant chaque déploiement.
+
+## Phase 6 : page d'accueil, PWA et alertes rouges
+
+- **Alertes rouges** : les urgences (rupture de stock, maladie, vaccin ou mise bas en retard, livraison en retard) s'affichent en rouge : carte teintée avec contour épais, icône et titre rouges. Le bandeau de score de l'Accueil devient rouge quand une action est requise (orange : à surveiller, vert : sous contrôle). Un article de stock épuisé ou qui sera vide dans moins de 5 jours est une alerte rouge ; elle est visible aussi par les ouvriers.
+- **Page d'accueil** (`landing/index.html`) : page de présentation, à la racine du site, avec le bouton « Ouvrir l'application » vers `/app/`. Elle s'ouvre aussi directement en double-cliquant sur le fichier.
+- **PWA** : `frontend/web/manifest.json`, `index.html`, icônes et service worker Flutter : l'application s'installe sur l'écran d'accueil (Chrome/Edge : « Installer », Safari iPhone : Partager > Sur l'écran d'accueil) et s'ouvre hors-ligne.
+- **Publication** : `scripts\construire-site.ps1` compile l'application avec `--base-href /app/`, assemble `site\` (landing + application) puis `cd site ; vercel --prod`.

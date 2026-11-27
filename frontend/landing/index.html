@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ferme des Lapins : gérez votre élevage, sans oublier un seul détail</title>
+<meta name="description" content="Application de gestion d'élevage de lapins : reproduction, santé, stock, cages et comptes. Des alertes en temps réel qui vous disent quoi faire. Fonctionne sur téléphone, même sans réseau.">
+<meta name="theme-color" content="#2F6B4F">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ferme des Lapins : votre élevage sous contrôle">
+<meta property="og:description" content="Reproduction, santé, stock, cages et comptes au même endroit, avec des alertes en temps réel.">
+<meta property="og:image" content="icon-512.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#F3F6EF;--carte:#FFFFFF;--encre:#17261E;--gris:#55645B;--ligne:#D6DDD1;--vert:#2F6B4F;--vert-fonce:#1F4A36;--rouge:#C0402B;--rougebg:#FBE7E2;--ambre:#B97B0B;--ambrebg:#F8EDD2;--bleu:#2F6A9E;--bleubg:#E0ECF6;--ombre:0 10px 30px rgba(23,38,30,.10)}
+@media (prefers-color-scheme:dark){:root{--bg:#0F1913;--carte:#17241C;--encre:#E8EFE6;--gris:#9DB0A4;--ligne:#2A3B30;--vert:#5DBB8A;--vert-fonce:#3E9A6B;--rouge:#F07A66;--rougebg:#3A1E19;--ambre:#E5B04A;--ambrebg:#3A2D12;--bleu:#6FA8DC;--bleubg:#17283A;--ombre:0 10px 30px rgba(0,0,0,.4)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--encre);font:400 17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom,0px)}
+a{color:inherit}
+.c{max-width:1080px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--ligne);padding-top:env(safe-area-inset-top,0px)}
+.barre{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;text-decoration:none;font-size:18px}
+.logo img{width:34px;height:34px;border-radius:9px}
+nav{display:flex;align-items:center;gap:22px}
+nav a.lien{text-decoration:none;color:var(--gris);font-size:15px}nav a.lien:hover{color:var(--encre)}
+.btn{display:inline-block;background:var(--vert);color:#fff;font-weight:700;text-decoration:none;padding:13px 22px;border-radius:12px;border:2px solid var(--vert);font-size:16px}
+.btn:hover{background:var(--vert-fonce);border-color:var(--vert-fonce)}
+.btn.vide{background:transparent;color:var(--encre);border-color:var(--ligne)}.btn.vide:hover{border-color:var(--vert);background:transparent}
+.btn.petit{padding:9px 16px;font-size:15px}
+:focus-visible{outline:3px solid var(--bleu);outline-offset:3px;border-radius:6px}
+.hero{padding:56px 0 40px}
+.hero .c{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+.puce{display:inline-block;background:var(--rougebg);color:var(--rouge);font-weight:700;font-size:13px;padding:5px 12px;border-radius:99px;margin-bottom:16px}
+h1{font-size:clamp(34px,5.2vw,54px);line-height:1.08;margin:0 0 16px;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--vert)}
+.sous{font-size:19px;color:var(--gris);margin:0 0 26px;max-width:34em}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.note{margin-top:16px;font-size:14px;color:var(--gris)}
+/* maquette du téléphone */
+.tel{background:var(--carte);border:1px solid var(--ligne);border-radius:30px;padding:14px;box-shadow:var(--ombre);max-width:340px;margin:0 auto;width:100%}
+.tel-barre{font-weight:800;padding:6px 6px 10px}
+.score{display:flex;gap:14px;align-items:center;border-radius:18px;padding:14px;color:#fff;background:var(--rouge)}
+.score b{font-size:30px;width:62px;height:62px;border-radius:50%;border:5px solid rgba(255,255,255,.4);display:grid;place-items:center;flex:none;font-size:24px}
+.score span{font-size:14px;opacity:.92}
+.al{margin-top:10px;border-radius:14px;padding:10px 12px;border:1px solid var(--ligne);font-size:14px}
+.al strong{display:block;font-size:15px}.al small{display:block;color:var(--gris)}
+.al.rouge{background:var(--rougebg);border:2px solid var(--rouge)}.al.rouge strong{color:var(--rouge)}
+.al.amb{background:var(--ambrebg);border-color:var(--ambre)}.al.blu{background:var(--bleubg);border-color:var(--bleu)}
+.al em{display:block;font-style:normal;margin-top:6px;font-size:13px;background:rgba(127,127,127,.12);border-radius:8px;padding:5px 8px}
+section{padding:56px 0}
+h2{font-size:clamp(26px,3.6vw,36px);line-height:1.15;margin:0 0 10px;letter-spacing:-.01em}
+.intro{color:var(--gris);margin:0 0 32px;max-width:40em}
+.grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.fonction{background:var(--carte);border:1px solid var(--ligne);border-radius:18px;padding:20px}
+.fonction .ico{font-size:28px;line-height:1}
+.fonction h3{margin:10px 0 6px;font-size:18px}.fonction p{margin:0;color:var(--gris);font-size:15.5px}
+.fonction.rouge{border:2px solid var(--rouge);background:var(--rougebg)}.fonction.rouge h3{color:var(--rouge)}
+.bande{background:var(--vert);color:#fff}
+.bande .grille{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.bande .etape b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.2);font-size:20px;margin-bottom:10px}
+.bande h2{color:#fff}.bande p{margin:0;opacity:.92}
+details{background:var(--carte);border:1px solid var(--ligne);border-radius:14px;padding:4px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700;padding:14px 0;list-style-position:outside}
+details p{margin:0 0 14px;color:var(--gris)}
+.fin{text-align:center;background:var(--carte);border:1px solid var(--ligne);border-radius:24px;padding:44px 20px;box-shadow:var(--ombre)}
+.fin p{color:var(--gris);margin:0 auto 22px;max-width:32em}
+footer{border-top:1px solid var(--ligne);padding:26px 0 36px;color:var(--gris);font-size:14px}
+footer .c{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+@media (max-width:820px){.hero .c{grid-template-columns:1fr}.hero{padding-top:32px}nav .lien{display:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="c barre">
+    <a class="logo" href="#haut"><img src="icon-192.png" alt="">Ferme des Lapins</a>
+    <nav aria-label="Navigation principale">
+      <a class="lien" href="#fonctions">Fonctions</a>
+      <a class="lien" href="#etapes">Comment ça marche</a>
+      <a class="lien" href="#questions">Questions</a>
+      <a class="btn petit" href="/app/">Ouvrir l’application</a>
+    </nav>
+  </div>
+</header>
+
+<main id="haut">
+  <div class="hero">
+    <div class="c">
+      <div>
+        <span class="puce">Alertes en temps réel</span>
+        <h1>Votre élevage de lapins, <em>sous contrôle</em>.</h1>
+        <p class="sous">Reproduction, santé, stock, cages et comptes au même endroit. L’application vous prévient avant que les problèmes arrivent, et vous dit quoi faire.</p>
+        <div class="actions">
+          <a class="btn" href="/app/">Ouvrir l’application</a>
+          <a class="btn vide" href="#fonctions">Voir les fonctions</a>
+        </div>
+        <p class="note">Sur téléphone, tablette et ordinateur. Elle s’installe comme une application et reste utilisable sans réseau.</p>
+      </div>
+
+      <div class="tel" role="img" aria-label="Exemple d’écran d’accueil avec une alerte rouge de rupture de stock">
+        <div class="tel-barre">Ferme des Lapins</div>
+        <div class="score"><b>58</b><div><strong>Action requise</strong><br><span>3 points à traiter</span></div></div>
+        <div class="al rouge"><strong>Rupture de stock : Granulés</strong><small>Il n’en reste plus</small><em>Commander tout de suite</em></div>
+        <div class="al amb"><strong>Mise bas dans 2 jours</strong><small>Nala · cage B4</small><em>Installer la boîte à nid</em></div>
+        <div class="al blu"><strong>6 lapereaux à vacciner demain</strong><small>Cage D1</small></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="fonctions">
+    <div class="c">
+      <h2>Tout ce qu’il faut à la ferme</h2>
+      <p class="intro">Pensée pour le travail de tous les jours : saisie rapide, alertes claires, conseils concrets.</p>
+      <div class="grille">
+        <div class="fonction rouge"><div class="ico">🚨</div><h3>Alertes et solutions</h3><p>Rupture de stock, maladie, vaccin en retard, mise bas en retard : les urgences s’affichent en rouge, avec les gestes à faire.</p></div>
+        <div class="fonction"><div class="ico">🍼</div><h3>Reproduction et planning</h3><p>Saillies, palpation, mises bas, sevrage. Le planning propose le mâle le moins apparenté et alerte en cas de consanguinité.</p></div>
+        <div class="fonction"><div class="ico">🩺</div><h3>Santé et soins</h3><p>Guide des maladies, suivi des cas, vaccins et traitements avec rappels automatiques.</p></div>
+        <div class="fonction"><div class="ico">🗄️</div><h3>Cages et codes QR</h3><p>Plan de la ferme en couleurs, occupants, déplacements. Scannez le QR d’une cage ou d’un lapin pour ouvrir sa fiche.</p></div>
+        <div class="fonction"><div class="ico">💰</div><h3>Gagnez-vous ou perdez-vous ?</h3><p>Ventes, dépenses, coût de revient par lapin vendu, clients, commandes et impayés. Export des données.</p></div>
+        <div class="fonction"><div class="ico">📈</div><h3>Engraissement et croissance</h3><p>Courbe de poids de chaque lot et aide pour choisir le bon moment de vente.</p></div>
+        <div class="fonction"><div class="ico">🤖</div><h3>Assistant intelligent</h3><p>Posez une question en écrivant, à la voix, ou avec une photo. Il connaît les données de votre ferme.</p></div>
+        <div class="fonction"><div class="ico">👥</div><h3>Équipe et droits</h3><p>Propriétaire, ouvrier ou lecteur : chacun voit ce qu’il doit voir. Les comptes restent privés.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bande" id="etapes">
+    <div class="c">
+      <h2>Comment ça marche</h2>
+      <p class="intro" style="color:#fff;opacity:.9">Quelques minutes suffisent pour démarrer.</p>
+      <div class="grille">
+        <div class="etape"><b>1</b><p><strong>Créez votre compte</strong><br>Puis vos cages, avec leur capacité.</p></div>
+        <div class="etape"><b>2</b><p><strong>Ajoutez vos lapins</strong><br>Parents, poids, race. Puis saillies, portées et soins au fil des jours.</p></div>
+        <div class="etape"><b>3</b><p><strong>Suivez les alertes</strong><br>L’accueil vous dit quoi faire aujourd’hui, avec la solution.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="questions">
+    <div class="c" style="max-width:780px">
+      <h2>Questions fréquentes</h2>
+      <p class="intro">Les réponses aux questions qu’on nous pose le plus.</p>
+      <details><summary>Faut-il installer quelque chose ?</summary><p>Non, l’application s’ouvre dans le navigateur. Sur téléphone, ouvrez-la puis choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil » dans le menu du navigateur : elle apparaît alors comme une application.</p></details>
+      <details><summary>Est-ce que ça marche sans internet ?</summary><p>Oui pour le travail courant : les données déjà chargées restent consultables, et ce que vous saisissez sans réseau est envoyé automatiquement au retour de la connexion. L’assistant et les exports demandent une connexion.</p></details>
+      <details><summary>Mes données sont-elles privées ?</summary><p>Chaque ferme a ses propres données, accessibles uniquement avec un compte. Si vous utilisez l’assistant, votre question et un résumé de votre ferme sont envoyés au service d’intelligence artificielle pour préparer la réponse.</p></details>
+      <details><summary>Les conseils de santé remplacent-ils un vétérinaire ?</summary><p>Non. Ce sont des repères généraux et des gestes de précaution. Pour une maladie, une mortalité inhabituelle ou un doute, consultez un vétérinaire.</p></details>
+      <details><summary>Puis-je travailler avec mon équipe ?</summary><p>Oui. Le propriétaire crée des comptes pour ses employés, avec des droits adaptés : un ouvrier ne voit pas l’argent, un lecteur ne peut rien modifier.</p></details>
+    </div>
+  </section>
+
+  <section>
+    <div class="c">
+      <div class="fin">
+        <h2>Reprenez la main sur votre élevage</h2>
+        <p>Créez votre compte et ajoutez votre première cage en quelques minutes.</p>
+        <a class="btn" href="/app/">Ouvrir l’application</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="c">
+    <span>© <span id="annee">2026</span> Ferme des Lapins</span>
+    <a href="/app/">Ouvrir l’application</a>
+  </div>
+</footer>
+<script>document.getElementById('annee').textContent = new Date().getFullYear();</script>
+</body>
+</html>

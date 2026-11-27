@@ -76,21 +76,28 @@ class AlerteCard extends StatelessWidget {
   const AlerteCard(this.a, {this.onGo, super.key});
   @override
   Widget build(BuildContext context) {
-    final c = sevColor(a['severite']);
+    final sev = '${a['severite']}';
+    final c = sevColor(sev);
+    final urgent = sev == 'red';
     return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Container(
-        decoration: BoxDecoration(border: Border(left: BorderSide(color: c, width: 5))),
+      color: urgent ? const Color(0x24C0402B) : sev == 'amb' ? const Color(0x14B97B0B) : null,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: c.withOpacity(urgent ? .9 : .35), width: urgent ? 2 : 1),
+      ),
+      child: Padding(
         padding: const EdgeInsets.all(12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: Text(a['titre'], style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16))),
-            Pill(a['tag'], c),
+            Icon(urgent ? Icons.error : sev == 'amb' ? Icons.warning_amber_rounded : Icons.info_outline, color: c),
+            const SizedBox(width: 8),
+            Expanded(child: Text('${a['titre']}', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: urgent ? c : null))),
+            Pill('${a['tag']}', c),
           ]),
-          Text(a['detail'] ?? '', style: const TextStyle(color: kMute)),
+          Padding(padding: const EdgeInsets.only(left: 32), child: Text('${a['detail'] ?? ''}', style: const TextStyle(color: kMute))),
           Bullets('Solution conseillée', a['solutions'] as List),
           if (onGo != null)
-            Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: () => onGo!(a['section']), child: const Text('Ouvrir la section'))),
+            Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: () => onGo!('${a['section']}'), child: const Text('Ouvrir la section'))),
         ]),
       ),
     );

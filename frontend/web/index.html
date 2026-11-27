@@ -1,46 +1,42 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
-
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Ferme des Lapins : gérez votre élevage de lapins (reproduction, santé, stock, cages, comptes) avec des alertes en temps réel.">
+  <meta name="theme-color" content="#2F6B4F">
 
-  <!-- iOS meta tags & icons -->
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="ferme_lapins">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>ferme_lapins</title>
+  <!-- Application installable (PWA) -->
   <link rel="manifest" href="manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Ferme des Lapins">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+
+  <title>Ferme des Lapins</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #EEF2EA; }
+    @media (prefers-color-scheme: dark) { html, body { background: #101A14; } }
+    #demarrage { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+      font-family: system-ui, sans-serif; color: #2F6B4F; }
+    #demarrage img { width: 96px; height: 96px; border-radius: 22px; }
+    #demarrage .rond { width: 28px; height: 28px; border: 4px solid rgba(47,107,79,.25); border-top-color: #2F6B4F; border-radius: 50%; animation: tourne 1s linear infinite; }
+    @keyframes tourne { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { #demarrage .rond { animation: none; } }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
-
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <div id="demarrage"><img src="icons/Icon-192.png" alt=""><div class="rond"></div><div>Chargement de la ferme…</div></div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var d = document.getElementById('demarrage');
+      if (d) d.remove();
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

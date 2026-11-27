@@ -89,12 +89,17 @@ public class AlerteService {
 
         for (StockItem k : stock.findByUtilisateurId(uid)) {
             double conso = k.getConsoJour() == null ? 0 : k.getConsoJour();
-            if (conso <= 0) continue;
             double q = k.getQuantite() == null ? 0 : k.getQuantite();
+            if (q <= 0) {
+                o.add(new Alerte("red", "Rupture", "Rupture de stock : " + k.getNom(), "Il n’en reste plus",
+                        List.of("Commander tout de suite", "Chercher un fournisseur de dépannage si la livraison tarde"), "stock"));
+                continue;
+            }
+            if (conso <= 0) continue;
             double jours = q / conso;
             if (jours < 5)
-                o.add(new Alerte(jours < 2 ? "red" : "amb", "Stock", k.getNom() + " : " + (int) jours + " jours restants",
-                        q + " " + k.getUnite() + " en réserve", List.of("Commander rapidement"), "argent"));
+                o.add(new Alerte("red", "Stock", k.getNom() + " bientôt en rupture : " + (int) jours + " jour(s) restant(s)",
+                        q + " " + k.getUnite() + " en réserve", List.of("Commander rapidement", "Vérifier la consommation par jour"), "stock"));
         }
 
         for (CageEtat g : cageService.plan(uid)) {

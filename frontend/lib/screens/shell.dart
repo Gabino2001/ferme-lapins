@@ -23,7 +23,7 @@ class Shell extends ConsumerStatefulWidget {
 
 class _ShellState extends ConsumerState<Shell> {
   int i = 0;
-  static const sections = {'lapins': 1, 'cages': 2, 'elevage': 3, 'sante': 4, 'argent': 5, 'clients': 5};
+  static const sections = {'lapins': 1, 'cages': 2, 'elevage': 3, 'sante': 4, 'argent': 5, 'clients': 5, 'stock': 5};
 
   @override
   void initState() {

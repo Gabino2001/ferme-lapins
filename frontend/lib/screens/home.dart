@@ -38,7 +38,10 @@ class HomeScreen extends ConsumerWidget {
         child: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
           Container(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: const Color(0xFF2F6B4F), borderRadius: BorderRadius.circular(22)),
+            decoration: BoxDecoration(
+              color: d['statut'] == 'Action requise' ? const Color(0xFFC0402B) : d['statut'] == 'À surveiller' ? const Color(0xFFB97B0B) : const Color(0xFF2F6B4F),
+              borderRadius: BorderRadius.circular(22),
+            ),
             child: Row(children: [
               SizedBox(
                 width: 84, height: 84,
