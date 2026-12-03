@@ -15,19 +15,40 @@ class _LoginState extends ConsumerState<LoginScreen> {
   String? erreur;
 
   Future<void> submit() async {
+    final adresse = email.text.trim();
+    if (inscription && nom.text.trim().isEmpty) {
+      setState(() => erreur = 'Indiquez votre nom pour créer le compte.');
+      return;
+    }
+    if (!adresse.contains('@') || !adresse.contains('.')) {
+      setState(() => erreur = 'Saisissez une adresse email valide.');
+      return;
+    }
+    if (pwd.text.length < 6) {
+      setState(() => erreur = 'Le mot de passe doit contenir au moins 6 caractères.');
+      return;
+    }
     setState(() { busy = true; erreur = null; });
     try {
       final a = ref.read(authProvider.notifier);
       if (inscription) {
-        await a.register(nom.text, email.text, pwd.text);
+        await a.register(nom.text.trim(), adresse, pwd.text);
       } else {
-        await a.login(email.text, pwd.text);
+        await a.login(adresse, pwd.text);
       }
     } catch (e) {
       if (mounted) setState(() => erreur = errMsg(e));
     } finally {
       if (mounted) setState(() => busy = false);
     }
+  }
+
+  @override
+  void dispose() {
+    nom.dispose();
+    email.dispose();
+    pwd.dispose();
+    super.dispose();
   }
 
   Future<void> oublie() async {
@@ -69,23 +90,34 @@ class _LoginState extends ConsumerState<LoginScreen> {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  const Text('🐇', textAlign: TextAlign.center, style: TextStyle(fontSize: 56)),
-                  const Text('Ferme des Lapins', textAlign: TextAlign.center, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 24),
-                  if (inscription) TextField(controller: nom, decoration: const InputDecoration(labelText: 'Votre nom')),
-                  TextField(controller: email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Email')),
-                  TextField(controller: pwd, obscureText: true, decoration: const InputDecoration(labelText: 'Mot de passe (6 caractères minimum)')),
-                  if (erreur != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(erreur!, style: const TextStyle(color: Colors.red))),
-                  const SizedBox(height: 20),
-                  FilledButton(
-                    onPressed: busy ? null : submit,
-                    child: Padding(padding: const EdgeInsets.all(6), child: Text(busy ? '...' : inscription ? 'Créer mon compte' : 'Se connecter')),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        CircleAvatar(radius: 30, backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                          child: Icon(Icons.pets, size: 30, color: Theme.of(context).colorScheme.primary)),
+                        const SizedBox(height: 12),
+                        const Text('Ferme des Lapins', textAlign: TextAlign.center, style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 4),
+                        Text(inscription ? 'Créez votre espace d’élevage' : 'Connectez-vous à votre élevage', textAlign: TextAlign.center, style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                        const SizedBox(height: 24),
+                        AutofillGroup(child: Column(children: [
+                          if (inscription) ...[
+                            TextField(controller: nom, textCapitalization: TextCapitalization.words, textInputAction: TextInputAction.next, autofillHints: const [AutofillHints.name], decoration: const InputDecoration(labelText: 'Votre nom', prefixIcon: Icon(Icons.person_outline))),
+                            const SizedBox(height: 12),
+                          ],
+                          TextField(controller: email, keyboardType: TextInputType.emailAddress, textInputAction: TextInputAction.next, autofillHints: const [AutofillHints.username, AutofillHints.email], decoration: const InputDecoration(labelText: 'Adresse email', prefixIcon: Icon(Icons.email_outlined))),
+                          const SizedBox(height: 12),
+                          TextField(controller: pwd, obscureText: true, textInputAction: TextInputAction.done, autofillHints: const [AutofillHints.password], onSubmitted: (_) { if (!busy) submit(); }, decoration: const InputDecoration(labelText: 'Mot de passe', helperText: '6 caractères minimum', prefixIcon: Icon(Icons.lock_outline))),
+                        ])),
+                        if (erreur != null) Padding(padding: const EdgeInsets.only(top: 14), child: Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Theme.of(context).colorScheme.errorContainer, borderRadius: BorderRadius.circular(12)), child: Text(erreur!, style: TextStyle(color: Theme.of(context).colorScheme.onErrorContainer)))),
+                        const SizedBox(height: 20),
+                        FilledButton(onPressed: busy ? null : submit, child: Padding(padding: const EdgeInsets.all(6), child: busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)) : Text(inscription ? 'Créer mon compte' : 'Se connecter'))),
+                        TextButton(onPressed: busy ? null : () => setState(() { inscription = !inscription; erreur = null; }), child: Text(inscription ? 'J’ai déjà un compte' : 'Créer un compte')),
+                        TextButton(onPressed: busy ? null : oublie, child: const Text('Mot de passe oublié ?')),
+                      ]),
+                    ),
                   ),
-                  TextButton(
-                    onPressed: () => setState(() => inscription = !inscription),
-                    child: Text(inscription ? 'J’ai déjà un compte' : 'Créer un compte'),
-                  ),
-                  TextButton(onPressed: oublie, child: const Text('Mot de passe oublié ?')),
                 ]),
               ),
             ),

@@ -27,6 +27,17 @@ class App extends ConsumerWidget {
         useMaterial3: true,
         colorSchemeSeed: const Color(0xFF2F6B4F),
         scaffoldBackgroundColor: const Color(0xFFEEF2EA),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: const Color(0xFF2F6B4F).withOpacity(.045),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(color: const Color(0xFF2F6B4F).withOpacity(.2)),
+          ),
+        ),
+        snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
       ),
       themeMode: ref.watch(themeModeProvider),
       darkTheme: ThemeData(
@@ -34,6 +45,16 @@ class App extends ConsumerWidget {
         brightness: Brightness.dark,
         colorSchemeSeed: const Color(0xFF2F6B4F),
         scaffoldBackgroundColor: const Color(0xFF101A14),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(color: Colors.white.withOpacity(.18)),
+          ),
+        ),
+        snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
       ),
       home: auth.token == null ? const LoginScreen() : const Shell(),
     );

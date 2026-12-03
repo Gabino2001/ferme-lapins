@@ -101,10 +101,8 @@ class _ShellState extends ConsumerState<Shell> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
-        title: const Text('Ferme des Lapins', style: TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(i < onglets.length ? onglets[i].$1 : 'Ferme des Lapins', style: const TextStyle(fontWeight: FontWeight.w800)),
         actions: [
-          const Padding(padding: EdgeInsets.only(right: 4), child: Icon(Icons.circle, size: 10, color: Color(0xFF2F6B4F))),
-          const Center(child: Text('En direct  ', style: TextStyle(fontSize: 12))),
           IconButton(
             tooltip: 'Scanner un code QR',
             icon: const Icon(Icons.qr_code_scanner),
@@ -145,6 +143,7 @@ class _ShellState extends ConsumerState<Shell> {
           ? null
           : NavigationBar(
               selectedIndex: i,
+              labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
               onDestinationSelected: (v) => setState(() => i = v),
               destinations: [for (final o in onglets) NavigationDestination(icon: Icon(o.$2), selectedIcon: Icon(o.$3), label: o.$1)],
             ),

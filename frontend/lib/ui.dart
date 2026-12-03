@@ -227,19 +227,29 @@ class _FormSheetState extends State<_FormSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.of(context).viewInsets.bottom),
-        child: SingleChildScrollView(
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(widget.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 8),
-            for (final f in widget.fields) Padding(padding: const EdgeInsets.only(bottom: 10), child: field(f)),
-            Row(children: [
-              Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler'))),
-              const SizedBox(width: 10),
-              Expanded(child: FilledButton(onPressed: save, child: const Text('Enregistrer'))),
-            ]),
-          ]),
+  Widget build(BuildContext context) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.of(context).viewInsets.bottom),
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: SingleChildScrollView(
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(widget.title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 16),
+                  for (final f in widget.fields) Padding(padding: const EdgeInsets.only(bottom: 12), child: field(f)),
+                  const SizedBox(height: 4),
+                  Row(children: [
+                    Expanded(child: OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Annuler'))),
+                    const SizedBox(width: 12),
+                    Expanded(child: FilledButton(onPressed: save, child: const Text('Enregistrer'))),
+                  ]),
+                ]),
+              ),
+            ),
+          ),
         ),
       );
 }

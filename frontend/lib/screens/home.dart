@@ -20,15 +20,18 @@ class HomeScreen extends ConsumerWidget {
       final taches = ref.watch(tachesP).valueOrNull ?? <Json>[];
       final toutes = ref.watch(toutesTachesP).valueOrNull ?? <Json>[];
       final largeur = MediaQuery.of(context).size.width;
-      final w = (math.min(largeur - (largeur >= 900 ? 80 : 0), 900.0) - 32 - 16) / 3;
+      final colonnes = largeur < 540 ? 2 : 3;
+      final contenuLargeur = math.min(largeur, 900.0) - 32;
+      final w = (contenuLargeur - (colonnes - 1) * 8) / colonnes;
       Widget kpi(String label, String key) => SizedBox(
             width: w,
             child: Card(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
+                padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
                 child: Column(children: [
-                  Text('${k[key]}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-                  Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11.5, color: kMute)),
+                  Text('${k[key]}', style: const TextStyle(fontSize: 23, height: 1.1, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 4),
+                  Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 12, color: kMute)),
                 ]),
               ),
             ),
